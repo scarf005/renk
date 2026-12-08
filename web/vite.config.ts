@@ -1,8 +1,7 @@
 import { readFile } from "node:fs/promises"
 import { resolve } from "node:path"
 import { spawn } from "node:child_process"
-import { defineConfig, Plugin, ViteDevServer } from "vite"
-import deno from "@deno/vite-plugin"
+import { defineConfig, type Plugin, type ViteDevServer } from "vite-plus"
 import preact from "@preact/preset-vite"
 import tailwindcss from "@tailwindcss/vite"
 
@@ -16,15 +15,7 @@ interface CommandResult {
 
 const RUN_API_TARGET = "http://127.0.0.1:8081"
 
-const WASMBUILD_ARGS = [
-  "run",
-  "-A",
-  "jsr:@deno/wasmbuild@0.19.3",
-  "-p",
-  "renk",
-  "--out",
-  "web/src/wasm",
-]
+const WASMBUILD_ARGS = ["web/scripts/wasmbuild.ts"]
 
 const isExampleRoute = (url?: string) => url?.startsWith("/examples/") ?? false
 
@@ -70,19 +61,14 @@ const wasmAutoRebuild = (): Plugin => {
       do {
         pending = false
         server.config.logger.info("rebuilding renk wasm...")
-        const result = await runCommandWithTimeout(
-          "deno",
-          WASMBUILD_ARGS,
-          resolve(".."),
-          120_000,
-        )
+        const result = await runCommandWithTimeout("node", WASMBUILD_ARGS, resolve(".."), 120_000)
         if (result.status === 0 && !result.timedOut) {
           server.ws.send({ type: "full-reload" })
           continue
         }
         server.config.logger.error(result.stderr || "wasmbuild failed")
       } while (pending)
-    })().finally(() => running = null)
+    })().finally(() => (running = null))
 
     await running
   }
@@ -119,8 +105,8 @@ const runCommandWithTimeout = (
       child.kill("SIGKILL")
     }, timeoutMs)
 
-    child.stdout.on("data", (chunk) => stdout += chunk)
-    child.stderr.on("data", (chunk) => stderr += chunk)
+    child.stdout.on("data", (chunk) => (stdout += chunk))
+    child.stderr.on("data", (chunk) => (stderr += chunk))
     child.on("close", (status) => {
       clearTimeout(timeout)
       resolve({
@@ -143,7 +129,6 @@ const runCommandWithTimeout = (
     })
   })
 
-
 // https://vite.dev/config/
 export default defineConfig({
   appType: "spa",
@@ -153,11 +138,12 @@ export default defineConfig({
     },
   },
   resolve: { dedupe: ["preact", "preact/hooks", "preact/jsx-runtime"] },
-  plugins: [
-    wasmAutoRebuild(),
-    exampleRouteFallback(),
-    deno(),
-    preact(),
-    tailwindcss(),
-  ],
+  fmt: { semi: false, proseWrap: "preserve", ignorePatterns: ["dist/**", "src/wasm/**"] },
+  lint: {
+    ignorePatterns: ["dist/**", "src/wasm/**"],
+    options: { typeAware: true, typeCheck: true },
+  },
+  test: { environment: "node" },
+  staged: { "*": "vp check --no-error-on-unmatched-pattern" },
+  plugins: [wasmAutoRebuild(), exampleRouteFallback(), preact(), tailwindcss()],
 })

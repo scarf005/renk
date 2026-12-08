@@ -1,0 +1,36 @@
+{
+  "name": "renk-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "prepare": "vp config",
+    "wasmbuild": "node scripts/wasmbuild.ts",
+    "dev": "pnpm wasmbuild && node scripts/dev.ts",
+    "build": "pnpm wasmbuild && vp build",
+    "check": "pnpm wasmbuild && vp check",
+    "test": "pnpm wasmbuild && vp test run",
+    "preview": "vp preview"
+  },
+  "dependencies": {
+    "@codemirror/autocomplete": "^6.18.7",
+    "@codemirror/commands": "^6.10.0",
+    "@codemirror/lang-json": "^6.0.2",
+    "@codemirror/lang-rust": "^6.0.2",
+    "@codemirror/language": "^6.11.3",
+    "@codemirror/search": "^6.5.11",
+    "@codemirror/state": "^6.5.2",
+    "@codemirror/view": "^6.38.8",
+    "@preact/signals": "^1.3.0",
+    "preact": "^10.28.0",
+    "wouter-preact": "3.9.0"
+  },
+  "devDependencies": {
+    "@preact/preset-vite": "^2.10.2",
+    "@tailwindcss/vite": "^4.0.0",
+    "@types/node": "^24.0.0",
+    "tailwindcss": "^4.0.0",
+    "vite": "catalog:",
+    "vite-plus": "catalog:"
+  },
+  "packageManager": "pnpm@10.33.0"
+}

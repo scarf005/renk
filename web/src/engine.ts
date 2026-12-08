@@ -13,10 +13,7 @@ export type EngineMessage =
 
 export type WorkerLike = {
   postMessage(message: EngineRequest): void
-  addEventListener(
-    type: "message",
-    listener: (event: { data: EngineMessage }) => void,
-  ): void
+  addEventListener(type: "message", listener: (event: { data: EngineMessage }) => void): void
 }
 
 export type Engine = {

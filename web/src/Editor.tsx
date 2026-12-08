@@ -19,12 +19,7 @@ import {
   StringStream,
   syntaxHighlighting,
 } from "@codemirror/language"
-import {
-  defaultKeymap,
-  history,
-  historyKeymap,
-  indentWithTab,
-} from "@codemirror/commands"
+import { defaultKeymap, history, historyKeymap, indentWithTab } from "@codemirror/commands"
 import {
   autocompletion,
   closeBrackets,
@@ -33,11 +28,7 @@ import {
 } from "@codemirror/autocomplete"
 import { json } from "@codemirror/lang-json"
 import { rust } from "@codemirror/lang-rust"
-import {
-  highlightSelectionMatches,
-  search,
-  searchKeymap,
-} from "@codemirror/search"
+import { highlightSelectionMatches, search, searchKeymap } from "@codemirror/search"
 
 type CodeLanguage = "renk" | "rust" | "json" | "text"
 
@@ -49,16 +40,65 @@ type RenkState = {
 }
 
 const RUST_INTERPOLATION_KEYWORDS = new Set([
-  "as", "async", "await", "break", "const", "continue", "crate", "dyn",
-  "else", "enum", "extern", "fn", "for", "if", "impl", "in", "let",
-  "loop", "match", "mod", "move", "mut", "pub", "ref", "return", "self",
-  "Self", "static", "struct", "super", "trait", "type", "unsafe", "use",
-  "where", "while", "yield", "try", "gen",
+  "as",
+  "async",
+  "await",
+  "break",
+  "const",
+  "continue",
+  "crate",
+  "dyn",
+  "else",
+  "enum",
+  "extern",
+  "fn",
+  "for",
+  "if",
+  "impl",
+  "in",
+  "let",
+  "loop",
+  "match",
+  "mod",
+  "move",
+  "mut",
+  "pub",
+  "ref",
+  "return",
+  "self",
+  "Self",
+  "static",
+  "struct",
+  "super",
+  "trait",
+  "type",
+  "unsafe",
+  "use",
+  "where",
+  "while",
+  "yield",
+  "try",
+  "gen",
 ])
 
 const RUST_PRIMITIVES = new Set([
-  "bool", "char", "str", "usize", "isize", "u8", "u16", "u32", "u64",
-  "u128", "i8", "i16", "i32", "i64", "i128", "f32", "f64",
+  "bool",
+  "char",
+  "str",
+  "usize",
+  "isize",
+  "u8",
+  "u16",
+  "u32",
+  "u64",
+  "u128",
+  "i8",
+  "i16",
+  "i32",
+  "i64",
+  "i128",
+  "f32",
+  "f64",
 ])
 
 const tokenRustInterpolation = (stream: StringStream): string | null => {
@@ -72,7 +112,8 @@ const tokenRustInterpolation = (stream: StringStream): string | null => {
     stream.match(
       /^(?:0x[\da-fA-F_]+|0o[0-7_]+|0b[01_]+|\d[\d_]*(?:\.\d[\d_]*)?(?:[eE][+-]?\d[\d_]*)?)(?:[iu](?:8|16|32|64|128|size)|f(?:32|64))?/,
     )
-  ) return "number"
+  )
+    return "number"
   if (stream.match(/^b?'(?:\\.|[^'\\])'/)) return "string"
   if (stream.match(/^'[A-Za-z_][A-Za-z0-9_]*/)) return "variableName.special"
   if (stream.match(/^[A-Za-z_][A-Za-z0-9_]*/)) {
@@ -238,9 +279,7 @@ const extensions = ({
   highlightSelectionMatches(),
   rectangularSelection(),
   EditorState.allowMultipleSelections.of(true),
-  editable
-    ? [closeBrackets(), autocompletion({ override: [completeAnyWord] })]
-    : [],
+  editable ? [closeBrackets(), autocompletion({ override: [completeAnyWord] })] : [],
   syntaxHighlighting(defaultHighlightStyle, { fallback: true }),
   languageExtension(language),
   EditorState.readOnly.of(!editable),
@@ -280,7 +319,7 @@ const extensions = ({
   ]),
   EditorView.updateListener.of((update) => {
     const isExternalSync = update.transactions.some((transaction) =>
-      transaction.annotation(Transaction.remote)
+      transaction.annotation(Transaction.remote),
     )
     if (update.docChanged && !isExternalSync) {
       onChange?.(update.state.doc.toString())
@@ -445,9 +484,7 @@ export const ErrorBanner = ({ error }: { error: string }) => (
   </div>
 )
 
-export const Notice = (
-  { text, error }: { text: string; error?: boolean },
-) => (
+export const Notice = ({ text, error }: { text: string; error?: boolean }) => (
   <div
     role={error ? "alert" : "status"}
     class={`h-full p-4 text-sm font-bold ${error ? "bg-red-50" : "bg-gray-50"}`}

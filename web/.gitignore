@@ -13,10 +13,7 @@ dist-ssr
 .vite
 .wrangler
 *.local
-/src/wasm/renk.d.ts
-/src/wasm/renk.internal.js
-/src/wasm/renk.js
-/src/wasm/renk.wasm
+/src/wasm/
 
 # Editor directories and files
 .vscode/*
@@ -28,3 +25,4 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+.vitest/

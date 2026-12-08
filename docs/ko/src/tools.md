@@ -32,7 +32,7 @@ renk fmt --write src         # src 아래에서 정리되지 않은 .rk 파일�
 브라우저에서 하고, 스니펫의 컴파일과 실행은 이미지의 `rustc`로 한다. 체크아웃한 저장소에서는
 `just web`으로 에디터를 띄운다.
 
-- 이미지는 빌드할 때 웹 UI를 빌드하고 `renk` CLI와 작은 `renk-web` HTTP 서버를 포함한다. Deno는
+- 이미지는 빌드할 때 웹 UI를 빌드하고 `renk` CLI와 작은 `renk-web` HTTP 서버를 포함한다. Node는
   빌드 단계에서만 쓴다.
 - 러너는 `trpl` 0.3.0을 포함하므로 스니펫은 Cargo 매니페스트 없이 `trpl::block_on` 같은 헬퍼를 쓸
   수 있다.

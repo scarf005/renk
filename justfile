@@ -19,11 +19,11 @@ grammar-test:
 
 # Type-check and lint the web demo from the repository root.
 web-check:
-    cd web && deno task check
+    cd web && pnpm check
 
 # Run the web demo tests from the repository root.
 web-test:
-    cd web && deno task test
+    cd web && pnpm test
 
 # Round-trip pinned crates.io releases, the same command as the weekly CI run.
 test-real-crates:
@@ -35,19 +35,19 @@ test-web-namespaces:
 
 # Start the Renk web demo from the repository root.
 web:
-    cd web && deno task dev
+    cd web && pnpm dev
 
 # Alias for `just web`.
 dev: web
 
 # Build the web demo from the repository root.
 web-build:
-    cd web && deno task build
+    cd web && pnpm build
 
 # Preview the production web build from the repository root.
 web-preview:
-    cd web && deno task preview
+    cd web && pnpm preview
 
 # Rebuild only the WebAssembly bindings.
 wasm:
-    cd web && deno task wasmbuild
+    cd web && pnpm wasmbuild
