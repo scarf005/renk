@@ -1,11 +1,11 @@
-import * as bindings from "./wasm/renk.internal.js"
+import * as bindings from "./wasm/renk_bg.js"
 import type { EngineMessage, EngineRequest } from "./engine.ts"
 
 const post = (message: EngineMessage) => globalThis.postMessage(message)
 
 const ready = WebAssembly.instantiateStreaming(
-  fetch(new URL("./wasm/renk.wasm", import.meta.url)),
-  { "./renk.internal.js": bindings },
+  fetch(new URL("./wasm/renk_bg.wasm", import.meta.url)),
+  { "./renk_bg.js": bindings },
 ).then(({ instance }) => {
   bindings.__wbg_set_wasm(instance.exports)
   ;(instance.exports.__wbindgen_start as () => void)()
