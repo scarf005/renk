@@ -23,8 +23,7 @@ export const Panel = ({
   action,
   children,
   class: className = "",
-  border =
-    "border-b-2 md:border-b-0 md:border-r-2 border-black last:border-r-0 last:border-b-0",
+  border = "border-b-2 md:border-b-0 md:border-r-2 border-black last:border-r-0 last:border-b-0",
 }: {
   title: string
   action?: ComponentChildren
@@ -32,15 +31,11 @@ export const Panel = ({
   class?: string
   border?: string
 }) => (
-  <section
-    class={`flex flex-col ${border} ${className}`}
-  >
+  <section class={`flex flex-col ${border} ${className}`}>
     <div class="flex-none min-h-[50px] py-2 px-4 border-b-2 border-black bg-white uppercase font-bold text-sm tracking-wider flex items-center justify-between gap-3">
       <span>{title}</span>
       {action}
     </div>
-    <div class="flex-1 relative min-h-0 bg-white">
-      {children}
-    </div>
+    <div class="flex-1 relative min-h-0 bg-white">{children}</div>
   </section>
 )

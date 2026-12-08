@@ -5,8 +5,5 @@ type ImportMetaGlobOptions = {
 }
 
 interface ImportMeta {
-  glob<T = unknown>(
-    pattern: string | string[],
-    options?: ImportMetaGlobOptions,
-  ): Record<string, T>
+  glob<T = unknown>(pattern: string | string[], options?: ImportMetaGlobOptions): Record<string, T>
 }
