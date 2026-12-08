@@ -35,7 +35,7 @@ in the browser and compiles and runs snippets with the image's `rustc`. `just we
 editor from a checkout.
 
 - The image builds the web UI at build time and bundles the `renk` CLI and a small `renk-web`
-  HTTP server. Deno is used only in the build stage.
+  HTTP server. Node is used only in the build stage.
 - The runner bundles `trpl` 0.3.0, so snippets can use helpers such as `trpl::block_on`
   without a Cargo manifest.
 - The service binds to `127.0.0.1:8080` on the host. The container is read-only except for
