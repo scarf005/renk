@@ -4,8 +4,9 @@ ARG FEDORA_MINIMAL_IMAGE=registry.fedoraproject.org/fedora-minimal@sha256:ee37c0
 ARG RUSTUP_TOOLCHAIN=1.96.0
 ARG RUSTUP_VERSION=1.29.3
 ARG RUSTUP_INIT_SHA256=b1c8cb14e30889e7e2999e6b69e62d9e9b9ffc0f4df8180564d306d9680e6c55
-ARG DENO_VERSION=2.9.8
-ARG DENO_SHA256=e890975bc2549807bbcc0b584ffafda72cc7c93349dd99c80483dd784f6c4609
+ARG NODE_VERSION=24.23.0
+ARG NODE_SHA256=2fc22187ff0f84142061112bb34fa8e1f5161172f0735b8aa98ba45917fa2369
+ARG WASM_PACK_VERSION=0.13.1
 FROM ${FEDORA_MINIMAL_IMAGE} AS rust-base
 ARG RUSTUP_TOOLCHAIN
 ARG RUSTUP_VERSION
@@ -13,7 +14,7 @@ ARG RUSTUP_INIT_SHA256
 ENV CARGO_HOME=/usr/local/cargo \
     RUSTUP_HOME=/usr/local/rustup \
     PATH=/usr/local/cargo/bin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
-RUN microdnf --setopt=install_weak_deps=0 install -y ca-certificates curl gcc glibc-devel tini unzip \
+RUN microdnf --setopt=install_weak_deps=0 install -y ca-certificates curl gcc glibc-devel tini \
     && microdnf clean all \
     && curl -fsSL "https://static.rust-lang.org/rustup/archive/${RUSTUP_VERSION}/x86_64-unknown-linux-gnu/rustup-init" -o /tmp/rustup-init \
     && echo "${RUSTUP_INIT_SHA256}  /tmp/rustup-init" | sha256sum -c - \
@@ -24,17 +25,22 @@ RUN microdnf --setopt=install_weak_deps=0 install -y ca-certificates curl gcc gl
     && chmod -R a+rx /usr/local/cargo /usr/local/rustup
 
 FROM rust-base AS build
-ARG DENO_VERSION
-ARG DENO_SHA256
+ARG NODE_VERSION
+ARG NODE_SHA256
+ARG WASM_PACK_VERSION
 WORKDIR /app
-RUN curl -fsSL "https://github.com/denoland/deno/releases/download/v${DENO_VERSION}/deno-x86_64-unknown-linux-gnu.zip" -o /tmp/deno.zip \
-    && echo "${DENO_SHA256}  /tmp/deno.zip" | sha256sum -c - \
-    && unzip /tmp/deno.zip -d /usr/local/bin \
-    && rm /tmp/deno.zip
+RUN microdnf --setopt=install_weak_deps=0 install -y tar xz \
+    && microdnf clean all \
+    && curl -fsSL "https://nodejs.org/dist/v${NODE_VERSION}/node-v${NODE_VERSION}-linux-x64.tar.xz" -o /tmp/node.tar.xz \
+    && echo "${NODE_SHA256}  /tmp/node.tar.xz" | sha256sum -c - \
+    && tar -xJf /tmp/node.tar.xz -C /usr/local --strip-components=1 \
+    && rm /tmp/node.tar.xz \
+    && corepack enable \
+    && cargo install --locked "wasm-pack@${WASM_PACK_VERSION}"
 COPY . .
 RUN cargo build --locked --release -p renk --bin renk --bin renk-web
 RUN cargo build --locked --manifest-path runner/Cargo.toml --release
-RUN cd web && VITE_RUN_API=1 deno task build
+RUN cd web && pnpm install --frozen-lockfile && VITE_RUN_API=1 pnpm build
 
 FROM rust-base AS runtime-rust
 RUN rm -rf \
